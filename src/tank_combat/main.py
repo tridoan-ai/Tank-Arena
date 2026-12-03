@@ -6,6 +6,8 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import random
+import secrets
 import time as wall_time
 
 from .agents import FakeAgent, OpenRouterAgent
@@ -44,16 +46,19 @@ def _map_ids() -> list[str]:
 def _create_session(
     config: GameConfig,
     map_id: str,
-    seed: int,
+    seed: int | None,
     mode: str,
     results_dir: Path,
     fake_delay_s: float,
     assignments: dict[str, str] | None = None,
 ) -> tuple[Simulation, MatchController, ResultRecorder, dict[str, str], Path]:
+    if seed is None:
+        seed = secrets.randbits(32)
     arena = load_map(ASSETS / "maps" / f"{map_id}.json")
     zone_positions = choose_spawns(arena, seed)
     if assignments is None:
-        assignments = {agent.id: chr(65 + index) for index, agent in enumerate(config.agents)}
+        zones = random.Random(seed).sample(tuple(zone_positions), len(config.agents))
+        assignments = {agent.id: zone for agent, zone in zip(config.agents, zones)}
     spawns = {agent.id: zone_positions[assignments[agent.id]] for agent in config.agents}
     visuals = {agent.id: agent.visual_id for agent in config.agents}
     simulation = Simulation(config, arena, spawns)
@@ -87,7 +92,7 @@ def _create_session(
 def run_headless(
     config: GameConfig,
     map_id: str,
-    seed: int,
+    seed: int | None,
     duration_s: float | None,
     mode: str,
     results_dir: Path,
@@ -114,7 +119,7 @@ def run_headless(
     return summarize_match(ResultRecorder.read(log_path)), log_path
 
 
-def run_window(config: GameConfig, map_id: str, seed: int, duration_s: float | None, mode: str, results_dir: Path, fake_delay_s: float) -> None:
+def run_window(config: GameConfig, map_id: str, seed: int | None, duration_s: float | None, mode: str, results_dir: Path, fake_delay_s: float) -> None:
     from ursina import Entity, Ursina, application, held_keys, time as ursina_time
 
     from .view import GameView
@@ -216,7 +221,7 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=ROOT / "config.yaml")
     parser.add_argument("--mode", choices=("fake", "live", "human"), default="fake")
     parser.add_argument("--map", choices=_map_ids(), default="open_triangle")
-    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--seed", type=int, help="Fix spawn positions for a reproducible match (random by default)")
     parser.add_argument("--duration", type=float, help="Override maximum match duration in seconds")
     parser.add_argument("--fake-delay", type=float, default=0.15)
     parser.add_argument("--headless", action="store_true")
@@ -228,7 +233,8 @@ def main() -> None:
         parser.error("--benchmark requires --headless")
     if args.headless:
         if args.benchmark:
-            schedule = build_schedule(_map_ids(), config.agents, args.seed, args.benchmark == "full")
+            benchmark_seed = args.seed if args.seed is not None else secrets.randbits(32)
+            schedule = build_schedule(_map_ids(), config.agents, benchmark_seed, args.benchmark == "full")
             for index, spec in enumerate(schedule, start=1):
                 summary, path = run_headless(config, spec.map_id, spec.seed, args.duration, args.mode, args.results_dir, args.fake_delay, spec.assignments)
                 print(json.dumps({"match": index, "of": len(schedule), "map": spec.map_id, "log": str(path), "summary": asdict(summary)}))

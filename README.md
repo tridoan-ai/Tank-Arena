@@ -32,7 +32,7 @@ Nếu không dùng `uv`, tạo virtual environment bằng `python3.12 -m venv .v
 .venv/bin/python -m tank_combat.main --headless --mode fake --benchmark full
 ```
 
-`--duration 30` đổi thời lượng tối đa của trận; `--fake-delay 0.5` mô phỏng agent trả lời chậm; `--seed` cố định vị trí spawn ngẫu nhiên trong các vùng A–J.
+`--duration 30` đổi thời lượng tối đa của trận; `--fake-delay 0.5` mô phỏng agent trả lời chậm. Mỗi trận mới, kể cả khi nhấn `R` hoặc đổi bản đồ, sẽ chọn ngẫu nhiên vùng spawn và ô spawn cho từng agent. Truyền `--seed 12` nếu muốn lặp lại đúng bố trí cũ để debug; benchmark dùng cùng seed trong một lượt để so sánh công bằng.
 
 Trong cửa sổ: `P` tạm dừng, `R` chơi lại, `1`–`5` đổi bản đồ, `Esc` thoát. Ở chế độ `human`, các phím mũi tên điều khiển hướng di chuyển, `I/J/K/L` hướng nòng, `Space` bắn.
 

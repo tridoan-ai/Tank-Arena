@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
+import sys
 
+import tank_combat.main as main_module
 from tank_combat.config import load_config
 from tank_combat.main import _load_openrouter_key, run_headless
 from tank_combat.results import ResultRecorder
@@ -37,3 +39,36 @@ def test_live_key_loads_from_env_file_without_overriding_environment(tmp_path: P
     monkeypatch.setenv("OPENROUTER_API_KEY", "from-shell")
     _load_openrouter_key(env_path)
     assert os.environ["OPENROUTER_API_KEY"] == "from-shell"
+
+
+def test_new_match_randomizes_spawn_zones_and_positions_and_logs_seed(tmp_path: Path, monkeypatch) -> None:
+    config = load_config(ROOT / "config.yaml")
+    seeds = iter((1, 2))
+    monkeypatch.setattr("secrets.randbits", lambda bits: next(seeds))
+    starts = []
+    for _ in range(2):
+        _, path = run_headless(config, "open_triangle", None, 0.01, "fake", tmp_path, fake_delay_s=0.001)
+        starts.append(ResultRecorder.read(path)[0])
+    assert [start["seed"] for start in starts] == [1, 2]
+    assert starts[0]["assignments"] != starts[1]["assignments"]
+    assert starts[0]["spawns"] != starts[1]["spawns"]
+    assert all(len(set(start["assignments"].values())) == 5 for start in starts)
+
+
+def test_explicit_seed_replays_same_spawn_layout(tmp_path: Path) -> None:
+    config = load_config(ROOT / "config.yaml")
+    starts = []
+    for _ in range(2):
+        _, path = run_headless(config, "open_triangle", 7, 0.01, "fake", tmp_path, fake_delay_s=0.001)
+        starts.append(ResultRecorder.read(path)[0])
+    assert starts[0]["seed"] == starts[1]["seed"] == 7
+    assert starts[0]["assignments"] == starts[1]["assignments"]
+    assert starts[0]["spawns"] == starts[1]["spawns"]
+
+
+def test_cli_uses_random_seed_by_default(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("secrets.randbits", lambda bits: 12345)
+    monkeypatch.setattr(sys, "argv", ["tank-combat", "--headless", "--mode", "fake", "--duration", "0.01", "--results-dir", str(tmp_path)])
+    main_module.main()
+    path = next(tmp_path.glob("*.jsonl"))
+    assert ResultRecorder.read(path)[0]["seed"] == 12345
