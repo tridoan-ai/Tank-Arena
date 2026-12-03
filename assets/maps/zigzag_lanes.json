@@ -1,0 +1,164 @@
+{
+  "id": "zigzag_lanes",
+  "name": "Hành lang ziczac",
+  "grid_size": [
+    48,
+    32
+  ],
+  "coordinate_system": "+X right, +Y down in map data; mesh +Z up",
+  "spawn_zones": [
+    {
+      "id": "A",
+      "center": [
+        4,
+        4
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "B",
+      "center": [
+        17,
+        4
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "C",
+      "center": [
+        30,
+        4
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "D",
+      "center": [
+        43,
+        4
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "E",
+      "center": [
+        43,
+        16
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "F",
+      "center": [
+        43,
+        27
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "G",
+      "center": [
+        30,
+        27
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "H",
+      "center": [
+        17,
+        27
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "I",
+      "center": [
+        4,
+        27
+      ],
+      "radius_cells": 1
+    },
+    {
+      "id": "J",
+      "center": [
+        4,
+        16
+      ],
+      "radius_cells": 1
+    }
+  ],
+  "fences": [
+    {
+      "from": [
+        7,
+        10
+      ],
+      "to": [
+        20,
+        10
+      ]
+    },
+    {
+      "from": [
+        27,
+        10
+      ],
+      "to": [
+        40,
+        10
+      ]
+    },
+    {
+      "from": [
+        7,
+        21
+      ],
+      "to": [
+        17,
+        21
+      ]
+    },
+    {
+      "from": [
+        24,
+        21
+      ],
+      "to": [
+        40,
+        21
+      ]
+    },
+    {
+      "from": [
+        12,
+        12
+      ],
+      "to": [
+        12,
+        16
+      ]
+    },
+    {
+      "from": [
+        35,
+        15
+      ],
+      "to": [
+        35,
+        19
+      ]
+    },
+    {
+      "from": [
+        24,
+        5
+      ],
+      "to": [
+        24,
+        8
+      ]
+    }
+  ],
+  "fence_rule": "blocks tanks and bullets; bullet disappears on impact"
+}

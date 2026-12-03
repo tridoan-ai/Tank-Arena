@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="330" viewBox="0 0 440 330">
+<rect width="100%" height="100%" fill="#101c1d"/>
+<text x="24" y="38" fill="#f3f1df" font-family="Arial,sans-serif" font-size="24" font-weight="bold">Bullet</text>
+<ellipse cx="220" cy="254" rx="145" ry="35" fill="#081011" opacity=".55"/>
+<polygon points="153.6,199.8 140.3,226.8 174.5,172.3 182.2,156.8" fill="#d6a93f" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 232.3,146.3 204.2,146.9" fill="#e5b543" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="235.8,303.1 257.8,293.2 286.4,250.2 247.7,267.6" fill="#a38130" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 255.7,155.2 232.3,146.3" fill="#e1b242" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 204.2,146.9 182.2,156.8" fill="#eab945" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="184.3,294.8 207.7,303.7 198.4,268.8 157.4,253.2" fill="#a38130" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="207.7,303.7 235.8,303.1 247.7,267.6 198.4,268.8" fill="#a38130" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 265.5,170.2 255.7,155.2" fill="#dfb142" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="286.4,250.2 299.7,223.2 265.5,170.2 257.8,185.6" fill="#b18c34" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 182.2,156.8 174.5,172.3" fill="#eebc46" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="140.3,226.8 157.4,253.2 184.3,187.3 174.5,172.3" fill="#dbad40" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 257.8,185.6 265.5,170.2" fill="#e1b242" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 174.5,172.3 184.3,187.3" fill="#f0be46" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="247.7,267.6 286.4,250.2 257.8,185.6 235.8,195.5" fill="#bd9638" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 235.8,195.5 257.8,185.6" fill="#e5b643" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="157.4,253.2 198.4,268.8 207.7,196.2 184.3,187.3" fill="#d7aa3f" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 184.3,187.3 207.7,196.2" fill="#eebd46" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="220.0,159.4 207.7,196.2 235.8,195.5" fill="#eaba45" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="198.4,268.8 247.7,267.6 235.8,195.5 207.7,196.2" fill="#cba13c" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="24" y="306" fill="#aebdb3" font-family="Arial,sans-serif" font-size="15">Mesh OBJ low-poly • +X là hướng tiến</text>
+</svg>

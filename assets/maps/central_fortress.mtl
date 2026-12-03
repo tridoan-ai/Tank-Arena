@@ -1,0 +1,58 @@
+# Low-poly tank combat materials
+newmtl floor
+Kd 0.21 0.31 0.25
+Ka 0.08 0.10 0.08
+newmtl fence_metal
+Kd 0.47 0.53 0.51
+Ka 0.12 0.14 0.13
+newmtl fence_dark
+Kd 0.22 0.27 0.28
+Ka 0.07 0.08 0.08
+newmtl track
+Kd 0.13 0.16 0.17
+Ka 0.04 0.05 0.05
+newmtl scout
+Kd 0.19 0.72 0.78
+Ka 0.06 0.20 0.22
+newmtl standard
+Kd 0.94 0.43 0.32
+Ka 0.26 0.11 0.08
+newmtl heavy
+Kd 0.91 0.71 0.29
+Ka 0.24 0.18 0.07
+newmtl accent
+Kd 0.93 0.94 0.86
+Ka 0.20 0.20 0.18
+newmtl bullet
+Kd 1.00 0.76 0.18
+Ka 0.30 0.20 0.05
+newmtl spawn_a
+Kd 0.0000 0.7608 0.8196
+Ka 0.10 0.10 0.10
+newmtl spawn_b
+Kd 1.0000 0.4196 0.2078
+Ka 0.10 0.10 0.10
+newmtl spawn_c
+Kd 1.0000 0.8235 0.2471
+Ka 0.10 0.10 0.10
+newmtl spawn_d
+Kd 0.5451 0.3608 0.9647
+Ka 0.10 0.10 0.10
+newmtl spawn_e
+Kd 0.3569 0.8902 0.4902
+Ka 0.10 0.10 0.10
+newmtl spawn_f
+Kd 1.0000 0.3098 0.6392
+Ka 0.10 0.10 0.10
+newmtl spawn_g
+Kd 0.3020 0.5882 1.0000
+Ka 0.10 0.10 0.10
+newmtl spawn_h
+Kd 0.9098 0.3647 0.3647
+Ka 0.10 0.10 0.10
+newmtl spawn_i
+Kd 0.8235 0.6510 0.4745
+Ka 0.10 0.10 0.10
+newmtl spawn_j
+Kd 0.9608 0.9608 0.9412
+Ka 0.10 0.10 0.10

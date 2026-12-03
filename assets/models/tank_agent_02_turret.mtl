@@ -1,0 +1,13 @@
+# Tank agent 02: Orange
+newmtl tank_color
+Kd 1.0000 0.4196 0.2078
+Ka 0.2200 0.0923 0.0457
+newmtl track
+Kd 0.13 0.16 0.17
+Ka 0.04 0.05 0.05
+newmtl accent
+Kd 0.93 0.94 0.86
+Ka 0.20 0.20 0.18
+newmtl fence_dark
+Kd 0.22 0.27 0.28
+Ka 0.07 0.08 0.08

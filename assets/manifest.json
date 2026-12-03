@@ -1,0 +1,143 @@
+{
+  "format_version": 2,
+  "arena_grid": [
+    48,
+    32
+  ],
+  "map_cell_size_world_units": 1,
+  "maps": [
+    {
+      "id": "open_triangle",
+      "data": "maps/open_triangle.json",
+      "mesh": "maps/open_triangle.obj",
+      "preview": "previews/open_triangle.svg"
+    },
+    {
+      "id": "central_fortress",
+      "data": "maps/central_fortress.json",
+      "mesh": "maps/central_fortress.obj",
+      "preview": "previews/central_fortress.svg"
+    },
+    {
+      "id": "zigzag_lanes",
+      "data": "maps/zigzag_lanes.json",
+      "mesh": "maps/zigzag_lanes.obj",
+      "preview": "previews/zigzag_lanes.svg"
+    },
+    {
+      "id": "crossroads",
+      "data": "maps/crossroads.json",
+      "mesh": "maps/crossroads.obj",
+      "preview": "previews/crossroads.svg"
+    },
+    {
+      "id": "pinwheel",
+      "data": "maps/pinwheel.json",
+      "mesh": "maps/pinwheel.obj",
+      "preview": "previews/pinwheel.svg"
+    }
+  ],
+  "tank_models": [
+    {
+      "id": "agent_01",
+      "name": "Cyan",
+      "color": "#00C2D1",
+      "shape": "scout",
+      "body": "models/tank_agent_01_body.obj",
+      "turret": "models/tank_agent_01_turret.obj",
+      "preview": "previews/tank_agent_01.png"
+    },
+    {
+      "id": "agent_02",
+      "name": "Orange",
+      "color": "#FF6B35",
+      "shape": "standard",
+      "body": "models/tank_agent_02_body.obj",
+      "turret": "models/tank_agent_02_turret.obj",
+      "preview": "previews/tank_agent_02.png"
+    },
+    {
+      "id": "agent_03",
+      "name": "Yellow",
+      "color": "#FFD23F",
+      "shape": "heavy",
+      "body": "models/tank_agent_03_body.obj",
+      "turret": "models/tank_agent_03_turret.obj",
+      "preview": "previews/tank_agent_03.png"
+    },
+    {
+      "id": "agent_04",
+      "name": "Violet",
+      "color": "#8B5CF6",
+      "shape": "scout",
+      "body": "models/tank_agent_04_body.obj",
+      "turret": "models/tank_agent_04_turret.obj",
+      "preview": "previews/tank_agent_04.png"
+    },
+    {
+      "id": "agent_05",
+      "name": "Lime",
+      "color": "#5BE37D",
+      "shape": "standard",
+      "body": "models/tank_agent_05_body.obj",
+      "turret": "models/tank_agent_05_turret.obj",
+      "preview": "previews/tank_agent_05.png"
+    },
+    {
+      "id": "agent_06",
+      "name": "Pink",
+      "color": "#FF4FA3",
+      "shape": "heavy",
+      "body": "models/tank_agent_06_body.obj",
+      "turret": "models/tank_agent_06_turret.obj",
+      "preview": "previews/tank_agent_06.png"
+    },
+    {
+      "id": "agent_07",
+      "name": "Blue",
+      "color": "#4D96FF",
+      "shape": "scout",
+      "body": "models/tank_agent_07_body.obj",
+      "turret": "models/tank_agent_07_turret.obj",
+      "preview": "previews/tank_agent_07.png"
+    },
+    {
+      "id": "agent_08",
+      "name": "Red",
+      "color": "#E85D5D",
+      "shape": "standard",
+      "body": "models/tank_agent_08_body.obj",
+      "turret": "models/tank_agent_08_turret.obj",
+      "preview": "previews/tank_agent_08.png"
+    },
+    {
+      "id": "agent_09",
+      "name": "Sand",
+      "color": "#D2A679",
+      "shape": "heavy",
+      "body": "models/tank_agent_09_body.obj",
+      "turret": "models/tank_agent_09_turret.obj",
+      "preview": "previews/tank_agent_09.png"
+    },
+    {
+      "id": "agent_10",
+      "name": "Ivory",
+      "color": "#F5F5F0",
+      "shape": "scout",
+      "body": "models/tank_agent_10_body.obj",
+      "turret": "models/tank_agent_10_turret.obj",
+      "preview": "previews/tank_agent_10.png"
+    }
+  ],
+  "props": {
+    "bullet": "models/bullet.obj",
+    "fence_panel": "models/fence_panel.obj",
+    "floor_tile": "models/floor_tile.obj"
+  },
+  "materials": "models/materials.mtl",
+  "agent_count": 10,
+  "overviews": {
+    "maps": "previews/maps_overview.png",
+    "models": "previews/models_overview.png"
+  }
+}

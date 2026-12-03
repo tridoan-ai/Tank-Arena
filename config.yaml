@@ -1,0 +1,15 @@
+physics_hz: 30
+tank_speed: 2.0
+bullet_speed: 8.0
+tank_radius: 0.38
+bullet_radius: 0.12
+tank_hp: 3
+fire_cooldown_s: 1.0
+match_duration_s: 120
+request_timeout_s: 60
+agents:
+  - {id: agent_01, visual_id: agent_01, model: anthropic/claude-haiku-4.5}
+  - {id: agent_02, visual_id: agent_02, model: deepseek/deepseek-chat-v3.1}
+  - {id: agent_03, visual_id: agent_03, model: openai/gpt-4.1-mini}
+  - {id: agent_04, visual_id: agent_04, model: google/gemini-3.1-flash-lite}
+  - {id: agent_05, visual_id: agent_05, model: qwen/qwen3-30b-a3b-instruct-2507}

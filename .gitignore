@@ -1,0 +1,17 @@
+.venv/
+.uv-cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.egg-info/
+models_compressed/
+*.bam
+.superpowers/
+docs/superpowers/
+.worktrees/
+results/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

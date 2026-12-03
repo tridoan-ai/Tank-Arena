@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="330" viewBox="0 0 440 330">
+<rect width="100%" height="100%" fill="#101c1d"/>
+<text x="24" y="38" fill="#f3f1df" font-family="Arial,sans-serif" font-size="24" font-weight="bold">Fence panel</text>
+<ellipse cx="220" cy="254" rx="145" ry="35" fill="#081011" opacity=".55"/>
+<polygon points="181.6,216.9 192.0,207.9 192.0,125.1 181.6,134.0" fill="#212c2d" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="169.3,212.2 181.6,216.9 181.6,134.0 169.3,129.4" fill="#263133" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="172.8,179.9 260.2,213.1 267.2,207.1 179.8,173.9" fill="#919c95" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="172.8,191.1 260.2,224.3 260.2,213.1 172.8,179.9" fill="#727a75" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="169.3,129.4 181.6,134.0 192.0,125.1 179.8,120.4" fill="#303f41" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="260.2,224.3 267.2,218.3 267.2,207.1 260.2,213.1" fill="#646c68" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="172.8,147.1 260.2,180.3 267.2,174.3 179.8,141.1" fill="#919c95" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="172.8,158.3 260.2,191.5 260.2,180.3 172.8,147.1" fill="#727a75" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="260.2,246.7 270.7,237.8 270.7,154.9 260.2,163.9" fill="#212c2d" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="248.0,242.1 260.2,246.7 260.2,163.9 248.0,159.3" fill="#263133" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="260.2,191.5 267.2,185.5 267.2,174.3 260.2,180.3" fill="#646c68" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="248.0,159.3 260.2,163.9 270.7,154.9 258.4,150.3" fill="#303f41" stroke="#172529" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="24" y="306" fill="#aebdb3" font-family="Arial,sans-serif" font-size="15">Mesh OBJ low-poly • +X là hướng tiến</text>
+</svg>

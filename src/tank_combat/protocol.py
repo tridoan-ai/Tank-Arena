@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import json
+import math
+from typing import Sequence
+
+from .maps import MapDefinition
+from .models import Action, GameConfig, Vec2, WorldState
+
+
+class ProtocolError(ValueError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def build_system_prompt(config: GameConfig, map_def: MapDefinition) -> str:
+    rules = {
+        "arena": {"width": map_def.width, "height": map_def.height, "map_id": map_def.id},
+        "tank_speed": config.tank_speed,
+        "bullet_speed": config.bullet_speed,
+        "tank_radius": config.tank_radius,
+        "bullet_radius": config.bullet_radius,
+        "tank_hp": config.tank_hp,
+        "fire_cooldown_s": config.fire_cooldown_s,
+        "match_duration_s": config.match_duration_s,
+        "fences": [{"from": a, "to": b} for a, b in map_def.fence_segments],
+    }
+    return (
+        "You control one tank in a real-time arena. Coordinates have +x right and +y down. "
+        "You receive a timestamped observation; the world keeps moving while you think. "
+        "Your response applies at the time it arrives, using your tank's then-current position. "
+        "The last movement vector remains active until your next response. "
+        "Return exactly one JSON object with move:[x,y], aim:[x,y], fire:boolean. "
+        "move and aim are direction vectors relative to your own tank, not map positions. "
+        "To aim at a target, subtract your position from its position. "
+        "For example, aim [1,0] points right, [-1,0] left, [0,1] down, [0,-1] up. "
+        "Vectors may be any finite numbers; the game normalizes them. fire requests one shot. "
+        "A zero aim vector is invalid when firing. Do not add markdown or prose.\n"
+        "Static game rules and map: " + json.dumps(rules, ensure_ascii=False, separators=(",", ":"))
+    )
+
+
+def _tank_payload(tank, *, current_ms: int) -> dict:
+    return {
+        "id": tank.id,
+        "position": tank.position.as_list(),
+        "velocity": tank.velocity.as_list(),
+        "aim": tank.aim.as_list(),
+        "hp": tank.hp,
+        "alive": tank.alive,
+        "can_fire": tank.alive and current_ms >= tank.next_fire_ms,
+    }
+
+
+def build_observation(world: WorldState, tank_id: str, history: Sequence[WorldState]) -> dict:
+    me = world.tank(tank_id)
+    recent: list[dict] = []
+    for age_ms in (800, 600, 400, 200):
+        target = world.t_ms - age_ms
+        if target < 0:
+            continue
+        candidate = min(history, key=lambda state: abs(state.t_ms - target), default=None)
+        if candidate is None or abs(candidate.t_ms - target) > 100:
+            continue
+        recent.append({
+            "age_ms": world.t_ms - candidate.t_ms,
+            "tanks": {tank.id: tank.position.as_list() for tank in candidate.tanks if tank.alive},
+            "bullets": {bullet.id: bullet.position.as_list() for bullet in candidate.bullets},
+        })
+    return {
+        "observed_at_ms": world.t_ms,
+        "self": _tank_payload(me, current_ms=world.t_ms),
+        "enemies": [_tank_payload(tank, current_ms=world.t_ms) for tank in world.tanks if tank.id != tank_id],
+        "bullets": [{
+            "id": bullet.id,
+            "owner_id": bullet.owner_id,
+            "position": bullet.position.as_list(),
+            "velocity": bullet.velocity.as_list(),
+        } for bullet in world.bullets],
+        "recent_positions": recent,
+    }
+
+
+def _read_vector(value: object, name: str) -> Vec2:
+    if not isinstance(value, list) or len(value) != 2:
+        raise ProtocolError("bad_vector", f"{name} must be a two-number array")
+    if any(isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item) for item in value):
+        raise ProtocolError("bad_vector", f"{name} must contain finite numbers")
+    return Vec2(float(value[0]), float(value[1]))
+
+
+def parse_action(text: str) -> Action:
+    stripped = text.strip() if isinstance(text, str) else text
+    if isinstance(stripped, str):
+        lines = stripped.splitlines()
+        if len(lines) >= 3 and lines[0].lower() in {"```", "```json"} and lines[-1] == "```":
+            text = "\n".join(lines[1:-1])
+    try:
+        value = json.loads(text)
+    except (json.JSONDecodeError, TypeError) as exc:
+        raise ProtocolError("bad_json", "response is not valid JSON") from exc
+    if not isinstance(value, dict):
+        raise ProtocolError("bad_json", "response must be a JSON object")
+    move = _read_vector(value.get("move"), "move")
+    aim = _read_vector(value.get("aim"), "aim")
+    fire = value.get("fire")
+    if not isinstance(fire, bool):
+        raise ProtocolError("bad_fire", "fire must be boolean")
+    if fire and aim.length() == 0:
+        raise ProtocolError("bad_aim", "aim cannot be zero when firing")
+    return Action(move, aim, fire)
