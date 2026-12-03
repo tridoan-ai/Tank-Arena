@@ -74,6 +74,21 @@ Mỗi agent có một request riêng chạy song song. Thế giới vẫn cập 
 
 Mỗi trận ghi một file JSONL trong `results/` gồm tick, action, phản hồi agent, độ trễ, token usage, chi phí OpenRouter nếu API trả về, hit và kết thúc. Lệnh headless in winner, thời gian sống của từng xe, damage, latency median/p95, số lời gọi, lỗi, tổng token và cost. [results.py](src/tank_combat/results.py) có hàm `replay_match` để tái tạo simulation từ log. API key được lọc khỏi các event trước khi ghi.
 
+Để xem lại một trận từ trace mà không gọi OpenRouter, truyền đường dẫn file JSONL:
+
+```bash
+.venv/bin/python -m tank_combat.main --replay results/<ten-trace>.jsonl
+```
+
+Trong cửa sổ replay, `P` tạm dừng, `R` xem lại từ đầu, `Esc` thoát. Để xuất MP4 1280×720 (cần cài `ffmpeg`):
+
+```bash
+.venv/bin/python -m tank_combat.main --replay results/<ten-trace>.jsonl --export-video results/replay.mp4
+# Tùy chọn: --fps 24 (mặc định 30)
+```
+
+Video chạy theo thời gian trận đấu và giữ màn hình kết quả thêm 2 giây. Trace mới lưu cả thông số vật lý để replay vẫn dùng đúng luật lúc trận được ghi. Trace cũ vẫn xem được bằng `config.yaml` hiện tại; nếu luật hoặc mã vật lý đã thay đổi từ lúc ghi, diễn biến tái tạo có thể khác trận gốc.
+
 Trace còn ghi event `request` với observation đầy đủ và `request_id`; event `reply` và `action` dùng cùng ID để đối chiếu model đã thấy gì, trả lời gì và game đã áp dụng gì. Request còn chờ lúc trận đóng có event `request_cancelled`. Trong cửa sổ, hàng agent hiển thị `ERR` kèm lỗi gần nhất nếu phản hồi thất bại. Các file JSONL có thể chứa trạng thái trận và nguyên văn phản hồi model.
 
 Mỗi lần đạn biến mất, trace ghi `bullet_destroyed` với `reason` là `tank`, `wall` hoặc `map_edge` cùng `bullet_id` và vị trí. Thư mục `results/` và file `.env` đã được đưa vào `.gitignore`; có thể dùng [.env.example](.env.example) làm mẫu cấu hình key.

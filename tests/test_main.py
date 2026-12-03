@@ -25,6 +25,7 @@ def test_five_fake_agents_complete_headless_match_with_replayable_log(tmp_path: 
     events = ResultRecorder.read(log_path)
     assert events[0]["kind"] == "start"
     assert len(events[0]["spawns"]) == 5
+    assert events[0]["config"]["tank_speed"] == config.tank_speed
     assert any(event["kind"] == "reply" for event in events)
     assert any(event["kind"] == "finish" for event in events)
     assert summary.duration_ms >= 300
@@ -72,3 +73,14 @@ def test_cli_uses_random_seed_by_default(tmp_path: Path, monkeypatch) -> None:
     main_module.main()
     path = next(tmp_path.glob("*.jsonl"))
     assert ResultRecorder.read(path)[0]["seed"] == 12345
+
+
+def test_cli_routes_replay_to_video_export(tmp_path: Path, monkeypatch) -> None:
+    trace = tmp_path / "match.jsonl"
+    video = tmp_path / "match.mp4"
+    calls = []
+    monkeypatch.setattr(main_module, "export_replay_video", lambda player, output, fps, manifest: calls.append((player, output, fps, manifest)), raising=False)
+    monkeypatch.setattr(main_module, "ReplayPlayer", type("Player", (), {"from_path": staticmethod(lambda *args: "player")}), raising=False)
+    monkeypatch.setattr(sys, "argv", ["tank-combat", "--replay", str(trace), "--export-video", str(video), "--fps", "24"])
+    main_module.main()
+    assert calls == [("player", video, 24, ROOT / "assets/manifest.json")]

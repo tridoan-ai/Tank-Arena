@@ -17,6 +17,8 @@ from .match import MatchController
 from .models import Action, GameConfig, Vec2
 from .protocol import build_system_prompt
 from .results import MatchSummary, ResultRecorder, build_schedule, summarize_match
+from .replay import ReplayPlayer
+from .replay_video import export_replay_video, run_replay_window
 from .simulation import Simulation
 
 
@@ -83,6 +85,7 @@ def _create_session(
         "assignments": assignments,
         "spawns": {agent_id: position.as_list() for agent_id, position in spawns.items()},
         "agents": [{"id": agent.id, "model": agent.model, "visual_id": agent.visual_id} for agent in config.agents],
+        "config": asdict(config),
     })
     match = MatchController(simulation, agents, build_system_prompt(config, arena), recorder)
     match.start()
@@ -227,8 +230,25 @@ def main() -> None:
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--benchmark", choices=("quick", "full"))
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--replay", type=Path, help="Play a recorded JSONL trace without calling agents")
+    parser.add_argument("--export-video", type=Path, help="Write replay to MP4 with FFmpeg")
+    parser.add_argument("--fps", type=int, default=30, help="Exported video frame rate (default: 30)")
     args = parser.parse_args()
     config = load_config(args.config)
+    if args.export_video and not args.replay:
+        parser.error("--export-video requires --replay")
+    if args.fps <= 0:
+        parser.error("--fps must be positive")
+    if args.replay:
+        if args.headless or args.benchmark:
+            parser.error("--replay cannot be combined with --headless or --benchmark")
+        player = ReplayPlayer.from_path(args.replay, config, ASSETS / "maps")
+        if args.export_video:
+            export_replay_video(player, args.export_video, args.fps, ASSETS / "manifest.json")
+            print(f"Video: {args.export_video}")
+        else:
+            run_replay_window(player, args.replay, config, ASSETS / "maps", ASSETS / "manifest.json")
+        return
     if args.benchmark and not args.headless:
         parser.error("--benchmark requires --headless")
     if args.headless:
