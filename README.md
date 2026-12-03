@@ -64,7 +64,7 @@ Agent trả đúng một JSON object:
 {"move":[1,0],"aim":[0.8,-0.6],"fire":true}
 ```
 
-`move` và `aim` là vector liên tục, không phải số ô hay lệnh đi một đơn vị. Game chuẩn hóa vector, nhân vận tốc xe với thời gian mỗi tick và xử lý va chạm. `fire` yêu cầu bắn một viên nếu hết cooldown. Bản đầu dùng JSON response qua OpenRouter Chat Completions; không cần MCP server để gọi `move`/`fire`.
+`move` và `aim` là vector liên tục, không phải số ô hay lệnh đi một đơn vị. Agent có thể trả về bất kỳ cặp số thực hữu hạn nào như `aim:[3,1]`, tương ứng góc bắn khoảng 18,4° xuống dưới so với trục +X. Khi áp dụng action, game chuẩn hóa `aim` thành vector đơn vị rồi nhân với `bullet_speed`; mỗi tick dùng vận tốc này để cập nhật vị trí đạn và xử lý va chạm. `move` cũng được chuẩn hóa rồi nhân với `tank_speed`. `fire` yêu cầu bắn một viên nếu hết cooldown. Bản đầu dùng JSON response qua OpenRouter Chat Completions; không cần MCP server để gọi `move`/`fire`.
 
 Xe tăng không thể đi xuyên tường hoặc rìa bản đồ. Đạn giữ nguyên hướng từ lúc bắn, bay thẳng và biến mất khi chạm xe khác, tường hoặc ra khỏi bản đồ. Mesh bản đồ được đặt cùng tọa độ với tường vật lý trong JSON.
 

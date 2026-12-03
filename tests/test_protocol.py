@@ -47,6 +47,18 @@ def test_parse_action_accepts_json_vector() -> None:
     assert action == Action(Vec2(1, 0), Vec2(0, -1), True)
 
 
+def test_arbitrary_aim_vector_fires_at_its_angle_with_fixed_bullet_speed() -> None:
+    config = load_config(ROOT / "config.yaml")
+    arena = load_map(ROOT / "assets/maps/open_triangle.json")
+    sim = Simulation(config, arena, {"a": Vec2(3.5, 3.5), "b": Vec2(20.5, 20.5)})
+    action = parse_action('{"move":[0,0],"aim":[3,1],"fire":true}')
+
+    assert sim.apply_action("a", action, 0).fired
+    bullet = sim.snapshot().bullets[0]
+    assert bullet.velocity.x == pytest.approx(8 * 3 / 10**0.5)
+    assert bullet.velocity.y == pytest.approx(8 / 10**0.5)
+
+
 def test_parse_action_accepts_json_code_fence_without_extra_prose() -> None:
     action = parse_action('```json\n{"move":[0,1],"aim":[0,-1],"fire":true}\n```')
     assert action == Action(Vec2(0, 1), Vec2(0, -1), True)

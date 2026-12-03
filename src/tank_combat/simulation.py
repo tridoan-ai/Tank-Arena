@@ -13,12 +13,10 @@ def _circle_overlaps_rect(point: Vec2, radius: float, rect: Rect) -> bool:
     return (point.x - closest_x) ** 2 + (point.y - closest_y) ** 2 < radius**2
 
 
-def _segment_rect_hit(start: Vec2, end: Vec2, rect: Rect, radius: float) -> float | None:
-    left, right = rect.left - radius, rect.right + radius
-    top, bottom = rect.top - radius, rect.bottom + radius
+def _segment_aabb_hit(start: Vec2, end: Vec2, rect: Rect) -> float | None:
     dx, dy = end.x - start.x, end.y - start.y
     entry, exit = 0.0, 1.0
-    for origin, velocity, low, high in ((start.x, dx, left, right), (start.y, dy, top, bottom)):
+    for origin, velocity, low, high in ((start.x, dx, rect.left, rect.right), (start.y, dy, rect.top, rect.bottom)):
         if abs(velocity) < 1e-12:
             if not low <= origin <= high:
                 return None
@@ -47,6 +45,21 @@ def _segment_circle_hit(start: Vec2, end: Vec2, center: Vec2, radius: float) -> 
         return None
     hit = (-b - math.sqrt(discriminant)) / (2 * a)
     return hit if 0 <= hit <= 1 else None
+
+
+def _segment_rect_hit(start: Vec2, end: Vec2, rect: Rect, radius: float) -> float | None:
+    # Sweeping a circle against a rectangle gives straight sides and four
+    # rounded corners. An expanded AABB alone also fills the empty corners.
+    sides = (
+        Rect(rect.left - radius, rect.top, rect.right + radius, rect.bottom),
+        Rect(rect.left, rect.top - radius, rect.right, rect.bottom + radius),
+    )
+    hits = [_segment_aabb_hit(start, end, side) for side in sides]
+    hits.extend(
+        _segment_circle_hit(start, end, Vec2(x, y), radius)
+        for x in (rect.left, rect.right) for y in (rect.top, rect.bottom)
+    )
+    return min((hit for hit in hits if hit is not None), default=None)
 
 
 class Simulation:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import math
 from pathlib import Path
 
 import pytest
@@ -92,6 +93,22 @@ def test_bullet_stops_at_fence_even_with_large_tick() -> None:
     assert sim.snapshot().tank("b").hp == 3
     assert not sim.snapshot().bullets
     assert any(event.type == "bullet_destroyed" and event.details["reason"] == "wall" for event in sim.events)
+
+
+def test_bullet_passes_clear_of_rounded_fence_corner() -> None:
+    # The path crosses the corner of the wall's expanded bounding box, but
+    # stays more than one bullet radius from the actual rectangular fence.
+    offset = 0.52 / math.sqrt(2)
+    sim = setup_simulation(first=Vec2(9.6 - offset, 9.6 + offset))
+    sim.apply_action("a", Action(Vec2(0, 0), Vec2(1, -1), True), 0)
+
+    sim.step(0.4 * math.sqrt(2) / 8)
+
+    bullets = sim.snapshot().bullets
+    assert len(bullets) == 1
+    assert bullets[0].position.x == pytest.approx(10.0)
+    assert bullets[0].position.y == pytest.approx(9.2)
+    assert not any(event.type == "bullet_destroyed" for event in sim.events)
 
 
 def test_bullet_flies_straight_and_disappears_outside_map() -> None:

@@ -33,9 +33,10 @@ def build_system_prompt(config: GameConfig, map_def: MapDefinition) -> str:
         "The last movement vector remains active until your next response. "
         "Return exactly one JSON object with move:[x,y], aim:[x,y], fire:boolean. "
         "move and aim are direction vectors relative to your own tank, not map positions. "
-        "To aim at a target, subtract your position from its position. "
-        "For example, aim [1,0] points right, [-1,0] left, [0,1] down, [0,-1] up. "
-        "Vectors may be any finite numbers; the game normalizes them. fire requests one shot. "
+        "To aim at a target, subtract your position from its position; lead moving targets using their velocity and bullet travel time. "
+        "Aim is continuous, not limited to -1, 0, or 1: [3,1] fires about 18.4 degrees below +x. "
+        "Vectors may contain any finite numbers; the game normalizes aim to unit length and multiplies it by bullet_speed. "
+        "The game also normalizes move. fire requests one shot. "
         "A zero aim vector is invalid when firing. Do not add markdown or prose.\n"
         "Static game rules and map: " + json.dumps(rules, ensure_ascii=False, separators=(",", ":"))
     )
