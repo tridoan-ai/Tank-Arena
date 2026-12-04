@@ -9,7 +9,7 @@ from tank_combat.agents import AgentReply
 from tank_combat.config import load_config
 from tank_combat.maps import load_map
 from tank_combat.match import MatchController
-from tank_combat.models import Vec2
+from tank_combat.models import Action, Vec2
 from tank_combat.results import ResultRecorder, replay_match
 from tank_combat.simulation import Simulation
 
@@ -62,3 +62,17 @@ def test_controller_records_actions_and_ticks_for_replay(tmp_path: Path) -> None
     terminal_ids = {event["request_id"] for event in events if event["kind"] in {"reply", "api_error", "invalid_action", "ignored_dead", "request_cancelled"}}
     assert request_ids == terminal_ids
     assert replay_match(config, arena, spawns, events).snapshot() == sim.snapshot()
+
+
+def test_update_returns_impact_events_for_view() -> None:
+    config = load_config(ROOT / "config.yaml")
+    arena = load_map(ROOT / "assets/maps/open_triangle.json")
+    sim = Simulation(config, arena, {"a": Vec2(3.5, 3.5), "b": Vec2(8.5, 3.5)})
+    match = MatchController(sim, {}, "test")
+    try:
+        sim.apply_action("a", Action(Vec2(0, 0), Vec2(1, 0), True), 0)
+        events = match.update(1.0)
+        assert any(event.type == "hit" and event.target_id == "b" for event in events)
+        assert any(event.type == "bullet_destroyed" for event in events)
+    finally:
+        match.close()

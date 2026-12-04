@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 import time
 
 from .agents import AgentClient, AgentReply
-from .models import Action, WorldState
+from .models import Action, GameEvent, WorldState
 from .protocol import ProtocolError, build_observation, parse_plan
 from .results import ResultRecorder
 from .simulation import Simulation
@@ -163,7 +163,7 @@ class MatchController:
             plan.index += 1
             plan.next_step_ms = plan.start_ms + round(plan.index * self.simulation.config.step_duration_s * 1000)
 
-    def update(self, dt_s: float) -> None:
+    def update(self, dt_s: float) -> list[GameEvent]:
         if not self.started:
             self.start()
         # Replies that arrived since the last frame act on the current state
@@ -172,7 +172,7 @@ class MatchController:
         self._apply_plans()
         if self.recorder is not None and dt_s > 0:
             self.recorder.record_event({"kind": "tick", "dt_s": dt_s})
-        self.simulation.step(dt_s)
+        game_events = self.simulation.step(dt_s)
         if self.recorder is not None:
             for game_event in self.simulation.events[self._recorded_game_events:]:
                 self.recorder.record_event({
@@ -187,6 +187,7 @@ class MatchController:
         if self.simulation.t_ms - self.history[-1].t_ms >= 200:
             self.history.append(self.simulation.snapshot())
         self._collect_completed()
+        return game_events
 
     def status(self) -> MatchStatus:
         return MatchStatus(not self.simulation.finished and not self.closed, tuple(self.pending), dict(self.last_latency_ms), dict(self.errors))

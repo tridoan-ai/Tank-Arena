@@ -68,7 +68,7 @@ Mỗi action kéo dài `step_duration_s` giây (một số nguyên tick vật l�
 
 `rewards` và `requirements` trong `config.yaml` là các feature flag có `name`, `enabled`, `prompt_enabled`, `prompt_disabled`. Prompt gửi agent chứa đúng đoạn tương ứng với trạng thái từng flag. Reward `live` mặc định bật và được xét trước `kill`; khi cùng thời gian sống, agent nhiều kill hơn xếp trên. Có thể tắt từng reward để thử tiêu chí khác. `requirements` hiện điều khiển nội dung prompt, chưa có bộ kiểm tra thực thi riêng.
 
-Xe tăng không thể đi xuyên tường hoặc rìa bản đồ. Đạn giữ nguyên hướng từ lúc bắn, bay thẳng và biến mất khi chạm xe khác, tường hoặc ra khỏi bản đồ. Mesh bản đồ được đặt cùng tọa độ với tường vật lý trong JSON.
+Xe tăng không thể đi xuyên tường hoặc rìa bản đồ. Đạn giữ nguyên hướng từ lúc bắn, bay thẳng và biến mất khi chạm xe khác, tường, xác xe hoặc ra khỏi bản đồ. Xe bị phá hủy vẫn nằm trên bản đồ, bốc khói và chặn xe lẫn đạn; đạn trúng xác xe không gây thêm sát thương. Va chạm tạo tia lửa, còn mỗi lần tank mất HP hiện `♥ -1` bật lên rồi rơi xuống. Mesh bản đồ được đặt cùng tọa độ với tường vật lý trong JSON.
 
 Mỗi agent có một request riêng chạy song song. Thế giới vẫn cập nhật khi model đang suy nghĩ; hành động trả về được áp dụng lên **state hiện tại lúc nhận**, và vector di chuyển cũ được giữ cho tới phản hồi kế tiếp. Game không gửi thêm request cho một agent khi request trước còn chạy. HUD hiển thị latency gần nhất và trạng thái `THINK`/`READY`.
 
@@ -93,6 +93,6 @@ Video chạy theo thời gian trận đấu và giữ màn hình kết quả th�
 
 Trace còn ghi event `request` với observation đầy đủ và `request_id`; event `reply` và `action` dùng cùng ID để đối chiếu model đã thấy gì, trả lời gì và game đã áp dụng gì. Request còn chờ lúc trận đóng có event `request_cancelled`. Trong cửa sổ, hàng agent hiển thị `ERR` kèm lỗi gần nhất nếu phản hồi thất bại. Các file JSONL có thể chứa trạng thái trận và nguyên văn phản hồi model.
 
-Mỗi lần đạn biến mất, trace ghi `bullet_destroyed` với `reason` là `tank`, `wall` hoặc `map_edge` cùng `bullet_id` và vị trí. Thư mục `results/` và file `.env` đã được đưa vào `.gitignore`; có thể dùng [.env.example](.env.example) làm mẫu cấu hình key.
+Mỗi lần đạn biến mất, trace ghi `bullet_destroyed` với `reason` là `tank`, `wall`, `wreck` hoặc `map_edge` cùng `bullet_id` và vị trí. Thư mục `results/` và file `.env` đã được đưa vào `.gitignore`; có thể dùng [.env.example](.env.example) làm mẫu cấu hình key.
 
 Nguồn asset, bản đồ và 10 màu xe ở [assets/README.md](assets/README.md). Chạy kiểm thử bằng `.venv/bin/python -m pytest -q`.

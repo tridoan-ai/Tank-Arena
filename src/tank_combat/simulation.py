@@ -186,7 +186,8 @@ class Simulation:
                     tank = self.tanks[hit_tank]
                     hp = max(0, tank.hp - 1)
                     self.tanks[hit_tank] = replace(tank, hp=hp, alive=hp > 0, velocity=tank.velocity if hp > 0 else Vec2(0, 0))
-                    events.append(GameEvent("hit", self.t_ms, bullet.owner_id, hit_tank, {"damage": 1, "hp": hp}))
+                    events.append(GameEvent("hit", self.t_ms, bullet.owner_id, hit_tank,
+                                            {"damage": 1, "hp": hp, "position": tank.position.as_list()}))
                     if hp == 0:
                         events.append(GameEvent("death", self.t_ms, hit_tank, details={"killer_id": bullet.owner_id}))
                 events.append(GameEvent(

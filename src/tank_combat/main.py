@@ -162,6 +162,7 @@ def run_window(config: GameConfig, map_id: str, seed: int | None, duration_s: fl
             }
             self.view = GameView(ASSETS / "manifest.json", self.map_id, visuals, model_names)
             self.accumulator = 0.0
+            self.presentation_s = 0.0
             self.paused = False
             self.final_summary = None
 
@@ -181,19 +182,26 @@ def run_window(config: GameConfig, map_id: str, seed: int | None, duration_s: fl
             })
 
         def update(self) -> None:
+            frame_events = []
             if not self.paused:
+                was_finished = self.simulation.finished
                 self.accumulator += ursina_time.dt
                 step_s = 1 / config.physics_hz
                 while self.accumulator >= step_s and not self.simulation.finished:
                     if mode == "human":
                         self._human_action()
-                    self.match.update(step_s)
+                    frame_events.extend(self.match.update(step_s))
                     self.accumulator -= step_s
+                if was_finished:
+                    self.presentation_s += ursina_time.dt
+                else:
+                    self.presentation_s = self.simulation.t_ms / 1000
                 if self.simulation.finished:
                     self.match.update(0)
                     if self.final_summary is None:
                         self.final_summary = summarize_match(ResultRecorder.read(self.recorder.path))
-            self.view.render(self.simulation.snapshot(), self.match.status(), self.final_summary)
+            self.view.render(self.simulation.snapshot(), self.match.status(), self.final_summary,
+                             events=frame_events, presentation_s=self.presentation_s)
 
         def input(self, key: str) -> None:
             if key == "p":

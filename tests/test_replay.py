@@ -41,3 +41,28 @@ def test_replay_advances_only_at_recorded_ticks_and_finishes(tmp_path: Path) -> 
     assert player.complete
     assert player.simulation.snapshot().finished
     assert player.summary.duration_ms == 1000
+
+
+def test_advance_returns_events_from_all_consumed_ticks(tmp_path: Path) -> None:
+    trace = tmp_path / "hits.jsonl"
+    with ResultRecorder(trace) as recorder:
+        recorder.record_event({
+            "kind": "start", "map_id": "open_triangle",
+            "spawns": {"a": [3.5, 3.5], "b": [8.5, 3.5]},
+            "agents": [
+                {"id": "a", "visual_id": "agent_01"},
+                {"id": "b", "visual_id": "agent_02"},
+            ],
+        })
+        recorder.record_event({"kind": "action", "agent_id": "a", "t_ms": 0,
+                               "move": [0, 0], "aim": [1, 0], "fire": True})
+        recorder.record_event({"kind": "tick", "dt_s": 0.3})
+        recorder.record_event({"kind": "tick", "dt_s": 0.3})
+        recorder.record_event({"kind": "hit", "actor_id": "a", "target_id": "b", "damage": 1})
+    player = ReplayPlayer.from_path(trace, load_config(ROOT / "config.yaml"), ROOT / "assets/maps")
+
+    events = player.advance_to(0.6)
+
+    assert [event.type for event in events].count("hit") == 1
+    assert [event.type for event in events].count("bullet_destroyed") == 1
+    assert player.advance_to(0.6) == []
