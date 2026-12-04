@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .maps import load_map
 from .match import MatchStatus
-from .models import Action, AgentConfig, GameConfig, Vec2
+from .models import Action, AgentConfig, GameConfig, GameEvent, Vec2
 from .results import MatchSummary, ResultRecorder, summarize_match
 from .simulation import Simulation
 
@@ -66,9 +66,10 @@ class ReplayPlayer:
     def complete(self) -> bool:
         return self._index == len(self._groups)
 
-    def advance_to(self, target_s: float) -> None:
+    def advance_to(self, target_s: float) -> list[GameEvent]:
         if target_s < self.elapsed_s:
             raise ValueError("replay time cannot move backwards; create a new player to restart")
+        generated: list[GameEvent] = []
         while self._index < len(self._groups):
             dt_s, events = self._groups[self._index]
             if self.elapsed_s + dt_s > target_s + 1e-9:
@@ -79,7 +80,7 @@ class ReplayPlayer:
                     action = Action(Vec2(*event["move"]), Vec2(*event["aim"]), bool(event["fire"]))
                     self.simulation.apply_action(event["agent_id"], action, int(event["t_ms"]))
                 elif kind == "tick":
-                    self.simulation.step(float(event["dt_s"]))
+                    generated.extend(self.simulation.step(float(event["dt_s"])))
                 elif kind == "reply":
                     self.last_latency_ms[event["agent_id"]] = int(event["latency_ms"])
                     self.errors.pop(event["agent_id"], None)
@@ -90,6 +91,7 @@ class ReplayPlayer:
         if self.complete and self._finish is not None:
             self.simulation.finished = True
             self.simulation.winner_id = self._finish.get("winner_id")
+        return generated
 
     def status(self) -> MatchStatus:
         return MatchStatus(not self.complete, (), dict(self.last_latency_ms), dict(self.errors))

@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 import time
 
 from .agents import AgentClient, AgentReply
-from .models import WorldState
+from .models import GameEvent, WorldState
 from .protocol import ProtocolError, build_observation, parse_action
 from .results import ResultRecorder
 from .simulation import Simulation
@@ -117,7 +117,7 @@ class MatchController:
             self._consume(reply, request_id)
             self._submit(tank_id)
 
-    def update(self, dt_s: float) -> None:
+    def update(self, dt_s: float) -> list[GameEvent]:
         if not self.started:
             self.start()
         # Replies that arrived since the last frame act on the current state
@@ -139,6 +139,7 @@ class MatchController:
         if self.simulation.t_ms - self.history[-1].t_ms >= 200:
             self.history.append(self.simulation.snapshot())
         self._collect_completed()
+        return game_events
 
     def status(self) -> MatchStatus:
         return MatchStatus(not self.simulation.finished and not self.closed, tuple(self.pending), dict(self.last_latency_ms), dict(self.errors))

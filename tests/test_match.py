@@ -129,6 +129,20 @@ def test_controller_records_actions_and_ticks_for_replay(tmp_path: Path) -> None
     assert replay_match(config, arena, spawns, events).snapshot() == sim.snapshot()
 
 
+def test_update_returns_impact_events_for_view() -> None:
+    config = load_config(ROOT / "config.yaml")
+    arena = load_map(ROOT / "assets/maps/open_triangle.json")
+    sim = Simulation(config, arena, {"a": Vec2(3.5, 3.5), "b": Vec2(8.5, 3.5)})
+    match = MatchController(sim, {}, "test")
+    try:
+        sim.apply_action("a", Action(Vec2(0, 0), Vec2(1, 0), True), 0)
+        events = match.update(1.0)
+        assert any(event.type == "hit" and event.target_id == "b" for event in events)
+        assert any(event.type == "bullet_destroyed" for event in events)
+    finally:
+        match.close()
+
+
 def test_controller_can_leave_one_tank_for_keyboard_control() -> None:
     config = load_config(ROOT / "config.yaml")
     arena = load_map(ROOT / "assets/maps/open_triangle.json")

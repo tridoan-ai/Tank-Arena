@@ -109,7 +109,7 @@ class Simulation:
         if any(_circle_overlaps_rect(position, r, fence) for fence in self.map.fences):
             return False
         return all(
-            other.id == tank_id or not other.alive or (other.position - position).length() >= 2 * r
+            other.id == tank_id or (other.position - position).length() >= 2 * r
             for other in self.tanks.values()
         )
 
@@ -141,7 +141,7 @@ class Simulation:
                 if t is not None and t < first_hit:
                     first_hit, hit_tank = t, None
             for tank in self.tanks.values():
-                if tank.id == bullet.owner_id or not tank.alive:
+                if tank.id == bullet.owner_id:
                     continue
                 t = _segment_circle_hit(start, end, tank.position, self.config.tank_radius + bullet.radius)
                 if t is not None and t < first_hit:
@@ -149,16 +149,19 @@ class Simulation:
             if first_hit <= 1:
                 del self.bullets[bullet_id]
                 impact = start + (end - start) * first_hit
-                if hit_tank is not None:
+                reason = "wall" if hit_tank is None else "tank" if self.tanks[hit_tank].alive else "wreck"
+                if reason == "tank":
+                    assert hit_tank is not None
                     tank = self.tanks[hit_tank]
                     hp = max(0, tank.hp - 1)
                     self.tanks[hit_tank] = replace(tank, hp=hp, alive=hp > 0, velocity=tank.velocity if hp > 0 else Vec2(0, 0))
-                    events.append(GameEvent("hit", self.t_ms, bullet.owner_id, hit_tank, {"damage": 1, "hp": hp}))
+                    events.append(GameEvent("hit", self.t_ms, bullet.owner_id, hit_tank,
+                                            {"damage": 1, "hp": hp, "position": tank.position.as_list()}))
                     if hp == 0:
                         events.append(GameEvent("death", self.t_ms, hit_tank))
                 events.append(GameEvent(
                     "bullet_destroyed", self.t_ms, bullet.owner_id, hit_tank,
-                    {"bullet_id": bullet_id, "reason": "tank" if hit_tank is not None else "wall", "position": impact.as_list()},
+                    {"bullet_id": bullet_id, "reason": reason, "position": impact.as_list()},
                 ))
             elif not (0 <= end.x <= self.map.width and 0 <= end.y <= self.map.height):
                 del self.bullets[bullet_id]

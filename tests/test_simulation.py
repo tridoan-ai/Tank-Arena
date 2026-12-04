@@ -78,6 +78,38 @@ def test_bullet_hits_tank_and_deals_one_damage() -> None:
     assert sim.snapshot().tank("b").hp == 2
     assert not sim.snapshot().bullets
     assert any(event.type == "bullet_destroyed" and event.details["reason"] == "tank" and event.target_id == "b" for event in sim.events)
+    assert next(event for event in sim.events if event.type == "hit").details["position"] == [8.5, 3.5]
+
+
+def test_destroyed_tank_still_blocks_movement() -> None:
+    sim = setup_simulation(first=Vec2(3.5, 3.5), second=Vec2(5.5, 3.5))
+    sim.tanks["b"] = replace(sim.tanks["b"], hp=0, alive=False)
+    sim.apply_action("a", Action(Vec2(1, 0), Vec2(1, 0), False), 0)
+    sim.step(2.0)
+    assert sim.snapshot().tank("a").position.x <= 5.5 - 2 * sim.config.tank_radius
+
+
+def test_bullet_hits_wreck_without_dealing_damage() -> None:
+    sim = setup_simulation(first=Vec2(3.5, 3.5), second=Vec2(8.5, 3.5))
+    sim.tanks["b"] = replace(sim.tanks["b"], hp=0, alive=False)
+    sim.apply_action("a", Action(Vec2(0, 0), Vec2(1, 0), True), 0)
+    events = sim.step(1.0)
+    assert not sim.snapshot().bullets
+    assert sim.snapshot().tank("b").hp == 0
+    assert not any(event.type == "hit" for event in events)
+    assert any(event.type == "bullet_destroyed" and event.details["reason"] == "wreck" for event in events)
+
+
+def test_second_bullet_in_same_tick_hits_new_wreck_without_extra_damage() -> None:
+    sim = setup_simulation(first=Vec2(3.5, 3.5), second=Vec2(8.5, 3.5))
+    sim.tanks["b"] = replace(sim.tanks["b"], hp=1)
+    sim.apply_action("a", Action(Vec2(0, 0), Vec2(1, 0), True), 0)
+    first = sim.snapshot().bullets[0]
+    sim.bullets["bullet_2"] = replace(first, id="bullet_2")
+    events = sim.step(1.0)
+    assert [event.type for event in events].count("hit") == 1
+    assert sim.snapshot().tank("b").hp == 0
+    assert [event.details["reason"] for event in events if event.type == "bullet_destroyed"] == ["tank", "wreck"]
 
 
 def test_cooldown_prevents_immediate_second_shot() -> None:
