@@ -156,7 +156,7 @@ class GameView:
         for bullet in world.bullets:
             entity = self.bullets.get(bullet.id)
             if entity is None:
-                entity = self._Entity(parent=self._scene, model=self.bullet_mesh, rotation_x=-90, double_sided=True)
+                entity = self._Entity(parent=self._scene, model=self.bullet_mesh.copyTo(self._scene), rotation_x=-90, double_sided=True)
                 self.bullets[bullet.id] = entity
             entity.position = (bullet.position.x, 0.22, -bullet.position.y)
         if world.finished and summary is not None and self.result_frame is None:
