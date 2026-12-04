@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title desc">
+  <title id="title">Tank Arena logo</title>
+  <desc id="desc">A tank inside a targeting reticle, with an amber projectile.</desc>
+  <rect x="2" y="2" width="116" height="116" rx="24" fill="#0d1a20" stroke="#36666a" stroke-width="3"/>
+  <circle cx="60" cy="60" r="43" fill="none" stroke="#2c5960" stroke-width="2"/>
+  <path d="M60 12v13M60 95v13M12 60h13M95 60h13" stroke="#57c9c0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M35 48h43l9 12-9 12H35l-7-12z" fill="#57c9c0"/>
+  <rect x="43" y="53" width="28" height="14" rx="5" fill="#0d1a20"/>
+  <path d="M66 60h23" stroke="#e6f3ef" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="99" cy="60" r="5" fill="#f4b942"/>
+  <path d="M41 78h33" stroke="#57c9c0" stroke-width="4" stroke-linecap="round"/>
+</svg>

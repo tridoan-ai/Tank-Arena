@@ -97,7 +97,7 @@ class GameView:
         camera.fov = 55
         camera.position = (self._arena_width / 2, 55, -self._arena_height / 2 + 22)
         camera.look_at((self._arena_width / 2, 0, -self._arena_height / 2))
-        window.title = "Tank Combat — LLM Arena"
+        window.title = "Tank Arena"
         window.color = color.rgb(12 / 255, 24 / 255, 26 / 255)
         self.title = OnscreenText(text="", pos=(-1.43, 0.91), align=0, scale=0.045, fg=(1, 1, 1, 1), mayChange=True)
         self.help = OnscreenText(text="P pause   R restart   1-5 map   Esc quit", pos=(-1.43, -0.91), align=0, scale=0.036, fg=(0.8, 0.85, 0.85, 1))

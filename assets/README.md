@@ -1,4 +1,4 @@
-# Tank Combat assets
+# Tank Arena assets
 
 Bộ asset low-poly cho 10 tank trên 5 bản đồ 48×32, được dùng bởi game Python ở thư mục gốc.
 

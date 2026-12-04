@@ -229,7 +229,7 @@ def run_window(config: GameConfig, map_id: str, seed: int | None, duration_s: fl
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Real-time LLM tank arena")
+    parser = argparse.ArgumentParser(description="Tank Arena — real-time LLM agent battles")
     parser.add_argument("--config", type=Path, default=ROOT / "config.yaml")
     parser.add_argument("--mode", choices=("fake", "live", "human"), default="fake")
     parser.add_argument("--map", choices=_map_ids(), default="open_triangle")
