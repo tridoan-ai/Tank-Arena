@@ -1,10 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import math
 
 from .maps import MapDefinition, Rect
 from .models import Action, ActionEvent, BulletState, GameConfig, GameEvent, TankState, Vec2, WorldState
+
+
+@dataclass(slots=True)
+class PendingBurst:
+    remaining: int
+    next_time_s: float
+    interval_s: float
+    aim: Vec2
 
 
 def _circle_overlaps_rect(point: Vec2, radius: float, rect: Rect) -> bool:
@@ -72,6 +80,7 @@ class Simulation:
             for tank_id, position in spawns.items()
         }
         self.bullets: dict[str, BulletState] = {}
+        self.pending_bursts: dict[str, PendingBurst] = {}
         self.events: list[GameEvent] = []
         self._next_bullet = 1
         self.finished = False
@@ -88,19 +97,41 @@ class Simulation:
         tank = self.tanks.get(tank_id)
         if tank is None or not tank.alive or self.finished:
             return ActionEvent(tank_id, received_ms, False, False, "tank unavailable")
+        shots = action.shots if action.shots else int(action.fire)
+        if shots < 0 or shots > self.config.max_shots_per_step or (not action.fire and shots):
+            return ActionEvent(tank_id, received_ms, False, False, "invalid shot count")
         move = action.move.normalized() * self.config.tank_speed
         aim = action.aim.normalized() if action.aim.length() else tank.aim
-        fired = bool(action.fire and self.t_ms >= tank.next_fire_ms and aim.length())
+        fired = bool(shots and self.t_ms >= tank.next_fire_ms and aim.length())
         next_fire_ms = tank.next_fire_ms
         if fired:
-            bullet_id = f"bullet_{self._next_bullet}"
-            self._next_bullet += 1
-            muzzle = tank.position + aim * (self.config.tank_radius + self.config.bullet_radius + 0.02)
-            self.bullets[bullet_id] = BulletState(bullet_id, tank_id, muzzle, aim * self.config.bullet_speed, self.config.bullet_radius, self.t_ms)
+            self._fire_bullet(tank_id, tank.position, aim)
+            if shots > 1:
+                interval_s = self.config.step_duration_s / shots
+                self.pending_bursts[tank_id] = PendingBurst(shots - 1, self._time_s + interval_s, interval_s, aim)
             next_fire_ms = self.t_ms + round(self.config.fire_cooldown_s * 1000)
-            self.events.append(GameEvent("fire", self.t_ms, tank_id, details={"bullet_id": bullet_id}))
         self.tanks[tank_id] = replace(tank, velocity=move, aim=aim, next_fire_ms=next_fire_ms)
         return ActionEvent(tank_id, received_ms, True, fired)
+
+    def _fire_bullet(self, tank_id: str, position: Vec2, aim: Vec2) -> None:
+        bullet_id = f"bullet_{self._next_bullet}"
+        self._next_bullet += 1
+        muzzle = position + aim * (self.config.tank_radius + self.config.bullet_radius + 0.02)
+        self.bullets[bullet_id] = BulletState(bullet_id, tank_id, muzzle, aim * self.config.bullet_speed, self.config.bullet_radius, self.t_ms)
+        self.events.append(GameEvent("fire", self.t_ms, tank_id, details={"bullet_id": bullet_id}))
+
+    def _continue_bursts(self) -> None:
+        for tank_id, burst in tuple(self.pending_bursts.items()):
+            tank = self.tanks[tank_id]
+            if not tank.alive:
+                del self.pending_bursts[tank_id]
+                continue
+            while burst.remaining and self._time_s + 1e-9 >= burst.next_time_s:
+                self._fire_bullet(tank_id, tank.position, burst.aim)
+                burst.remaining -= 1
+                burst.next_time_s += burst.interval_s
+            if burst.remaining == 0:
+                del self.pending_bursts[tank_id]
 
     def _tank_position_valid(self, tank_id: str, position: Vec2) -> bool:
         r = self.config.tank_radius
@@ -109,7 +140,7 @@ class Simulation:
         if any(_circle_overlaps_rect(position, r, fence) for fence in self.map.fences):
             return False
         return all(
-            other.id == tank_id or not other.alive or (other.position - position).length() >= 2 * r
+            other.id == tank_id or (other.position - position).length() >= 2 * r
             for other in self.tanks.values()
         )
 
@@ -141,7 +172,7 @@ class Simulation:
                 if t is not None and t < first_hit:
                     first_hit, hit_tank = t, None
             for tank in self.tanks.values():
-                if tank.id == bullet.owner_id or not tank.alive:
+                if tank.id == bullet.owner_id:
                     continue
                 t = _segment_circle_hit(start, end, tank.position, self.config.tank_radius + bullet.radius)
                 if t is not None and t < first_hit:
@@ -149,16 +180,18 @@ class Simulation:
             if first_hit <= 1:
                 del self.bullets[bullet_id]
                 impact = start + (end - start) * first_hit
-                if hit_tank is not None:
+                reason = "wall" if hit_tank is None else "tank" if self.tanks[hit_tank].alive else "wreck"
+                if reason == "tank":
+                    assert hit_tank is not None
                     tank = self.tanks[hit_tank]
                     hp = max(0, tank.hp - 1)
                     self.tanks[hit_tank] = replace(tank, hp=hp, alive=hp > 0, velocity=tank.velocity if hp > 0 else Vec2(0, 0))
                     events.append(GameEvent("hit", self.t_ms, bullet.owner_id, hit_tank, {"damage": 1, "hp": hp}))
                     if hp == 0:
-                        events.append(GameEvent("death", self.t_ms, hit_tank))
+                        events.append(GameEvent("death", self.t_ms, hit_tank, details={"killer_id": bullet.owner_id}))
                 events.append(GameEvent(
                     "bullet_destroyed", self.t_ms, bullet.owner_id, hit_tank,
-                    {"bullet_id": bullet_id, "reason": "tank" if hit_tank is not None else "wall", "position": impact.as_list()},
+                    {"bullet_id": bullet_id, "reason": reason, "position": impact.as_list()},
                 ))
             elif not (0 <= end.x <= self.map.width and 0 <= end.y <= self.map.height):
                 del self.bullets[bullet_id]
@@ -184,5 +217,7 @@ class Simulation:
             self.finished = True
             self.winner_id = alive[0] if len(alive) == 1 else None
             events.append(GameEvent("finish", self.t_ms, self.winner_id))
+        if not self.finished:
+            self._continue_bursts()
         self.events.extend(events)
         return events

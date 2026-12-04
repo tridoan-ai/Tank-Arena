@@ -40,6 +40,20 @@ class AgentConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class FeatureFlag:
+    name: str
+    enabled: bool
+    prompt_enabled: str
+    prompt_disabled: str
+
+
+DEFAULT_REWARDS = (
+    FeatureFlag("live", True, "Prioritize staying alive.", "Survival does not affect ranking."),
+    FeatureFlag("kill", True, "Among equally surviving agents, kills rank higher.", "Kills do not affect ranking."),
+)
+
+
+@dataclass(frozen=True, slots=True)
 class GameConfig:
     physics_hz: int
     tank_speed: float
@@ -51,6 +65,11 @@ class GameConfig:
     match_duration_s: float
     request_timeout_s: float
     agents: tuple[AgentConfig, ...]
+    plan_steps: int = 15
+    step_duration_s: float = 0.1
+    rewards: tuple[FeatureFlag, ...] = DEFAULT_REWARDS
+    requirements: tuple[FeatureFlag, ...] = ()
+    max_shots_per_step: int = 3
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +77,7 @@ class Action:
     move: Vec2
     aim: Vec2
     fire: bool
+    shots: int = 0
 
 
 @dataclass(frozen=True, slots=True)

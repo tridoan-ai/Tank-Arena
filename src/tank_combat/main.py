@@ -69,10 +69,10 @@ def _create_session(
         missing = [agent.id for agent in config.agents if not agent.model]
         if missing:
             raise ValueError("Set OpenRouter model slugs in config.yaml for: " + ", ".join(missing))
-        agents = {agent.id: OpenRouterAgent(agent.id, agent.model or "", config.request_timeout_s) for agent in config.agents}
+        agents = {agent.id: OpenRouterAgent(agent.id, agent.model or "", config.request_timeout_s, config.plan_steps) for agent in config.agents}
     else:
         agents = {
-            agent.id: FakeAgent(agent.id, fake_delay_s + index * 0.005)
+            agent.id: FakeAgent(agent.id, fake_delay_s + index * 0.005, config.plan_steps)
             for index, agent in enumerate(config.agents)
             if mode != "human" or index != 0
         }
@@ -177,6 +177,7 @@ def run_window(config: GameConfig, map_id: str, seed: int | None, duration_s: fl
             self.recorder.record_event({
                 "kind": "action", "agent_id": tank_id, "t_ms": self.simulation.t_ms,
                 "move": move.as_list(), "aim": self.last_human_aim.as_list(), "fire": action.fire,
+                "shots": int(action.fire),
             })
 
         def update(self) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import fields, replace
 from pathlib import Path
 
+from .config import parse_flags
 from .maps import load_map
 from .match import MatchStatus
 from .models import Action, AgentConfig, GameConfig, Vec2
@@ -28,7 +29,11 @@ class ReplayPlayer:
             raise ValueError("trace agents and spawns do not match")
         if "config" in start:
             rules = start["config"]
-            config = GameConfig(**{field.name: rules[field.name] for field in fields(GameConfig) if field.name != "agents"}, agents=agents)
+            overrides = {field.name: rules[field.name] for field in fields(GameConfig) if field.name not in {"agents", "rewards", "requirements"} and field.name in rules}
+            for field_name in ("rewards", "requirements"):
+                if field_name in rules:
+                    overrides[field_name] = parse_flags(rules[field_name], field_name)
+            config = replace(config, agents=agents, **overrides)
         else:
             config = replace(config, agents=agents)
         self.simulation = Simulation(config, load_map(maps_dir / f"{map_id}.json"), spawns)
@@ -76,7 +81,7 @@ class ReplayPlayer:
             for event in events:
                 kind = event.get("kind")
                 if kind == "action":
-                    action = Action(Vec2(*event["move"]), Vec2(*event["aim"]), bool(event["fire"]))
+                    action = Action(Vec2(*event["move"]), Vec2(*event["aim"]), bool(event["fire"]), int(event.get("shots", 0)))
                     self.simulation.apply_action(event["agent_id"], action, int(event["t_ms"]))
                 elif kind == "tick":
                     self.simulation.step(float(event["dt_s"]))

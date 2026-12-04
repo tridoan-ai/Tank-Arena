@@ -33,9 +33,10 @@ class AgentClient(Protocol):
 
 
 class FakeAgent:
-    def __init__(self, agent_id: str, delay_s: float = 0.15) -> None:
+    def __init__(self, agent_id: str, delay_s: float = 0.15, plan_steps: int = 15) -> None:
         self.id = agent_id
         self.delay_s = delay_s
+        self.plan_steps = plan_steps
         self._cancel = Event()
 
     def decide(self, system_prompt: str, observation: dict) -> AgentReply:
@@ -52,7 +53,7 @@ class FakeAgent:
             fire = True
         else:
             aim, move, fire = [1, 0], [0, 0], False
-        raw = json.dumps({"move": move, "aim": aim, "fire": fire})
+        raw = json.dumps([{"move": move, "aim": aim, "fire": fire, "shots": 1 if fire else 0}] * self.plan_steps)
         return AgentReply(self.id, observation["observed_at_ms"], sent, time.monotonic(), raw)
 
     def close(self) -> None:
@@ -60,7 +61,7 @@ class FakeAgent:
 
 
 class OpenRouterAgent:
-    def __init__(self, agent_id: str, model: str, timeout_s: float) -> None:
+    def __init__(self, agent_id: str, model: str, timeout_s: float, plan_steps: int = 15) -> None:
         if not model:
             raise ValueError(f"model slug missing for {agent_id}; set it in config.yaml")
         key = os.environ.get("OPENROUTER_API_KEY")
@@ -70,6 +71,7 @@ class OpenRouterAgent:
 
         self.id = agent_id
         self.model = model
+        self.plan_steps = plan_steps
         self.client = AsyncOpenAI(api_key=key, base_url="https://openrouter.ai/api/v1", timeout=timeout_s, max_retries=0)
         self._loop = asyncio.new_event_loop()
         self._lock = Lock()
@@ -90,7 +92,7 @@ class OpenRouterAgent:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": json.dumps(observation, separators=(",", ":"))},
             ],
-            max_tokens=160,
+            max_tokens=max(160, self.plan_steps * 80),
             temperature=0,
             extra_body={"usage": {"include": True}},
         )

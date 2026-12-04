@@ -33,6 +33,8 @@ class MatchSummary:
     errors: dict[str, int]
     total_tokens: dict[str, int]
     cost_credits: dict[str, float]
+    kills: dict[str, int] = field(default_factory=dict)
+    reward_order: tuple[str, ...] = ("live", "kill")
 
 
 def build_schedule(map_ids: Sequence[str], agents: Sequence[AgentConfig], seed: int, full_rotation: bool) -> list[MatchSpec]:
@@ -97,6 +99,8 @@ def summarize_match(events: Iterable[dict]) -> MatchSummary:
     participants: set[str] = set()
     survival: dict[str, int] = {}
     damage: dict[str, int] = defaultdict(int)
+    kills: dict[str, int] = defaultdict(int)
+    reward_order = ("live", "kill")
     latencies: dict[str, list[int]] = defaultdict(list)
     calls: dict[str, int] = defaultdict(int)
     errors: dict[str, int] = defaultdict(int)
@@ -109,8 +113,13 @@ def summarize_match(events: Iterable[dict]) -> MatchSummary:
         agent_id = event.get("agent_id")
         if kind == "start":
             participants.update(agent["id"] for agent in event.get("agents", []))
+            configured = event.get("config", {}).get("rewards")
+            if isinstance(configured, list):
+                reward_order = tuple(flag["name"] for flag in configured if flag.get("enabled") and flag.get("name") in {"live", "kill"})
         elif kind == "death":
             survival[event["actor_id"]] = int(event["t_ms"])
+            if event.get("killer_id"):
+                kills[event["killer_id"]] += 1
         elif kind == "hit":
             damage[event["actor_id"]] += int(event["damage"])
         elif kind in {"reply", "invalid_action", "api_error", "ignored_dead"} and agent_id:
@@ -127,6 +136,7 @@ def summarize_match(events: Iterable[dict]) -> MatchSummary:
     for agent_id in sorted(participants):
         survival.setdefault(agent_id, duration_ms)
         damage.setdefault(agent_id, 0)
+        kills.setdefault(agent_id, 0)
         calls.setdefault(agent_id, 0)
         errors.setdefault(agent_id, 0)
         tokens.setdefault(agent_id, 0)
@@ -135,19 +145,23 @@ def summarize_match(events: Iterable[dict]) -> MatchSummary:
         winner, duration_ms, survival, dict(damage),
         {key: statistics.median(values) for key, values in latencies.items()},
         {key: _p95(values) for key, values in latencies.items()},
-        dict(calls), dict(errors), dict(tokens), dict(costs),
+        dict(calls), dict(errors), dict(tokens), dict(costs), dict(kills), reward_order,
     )
 
 
 def rank_agents(summary: MatchSummary, alive_ids: Collection[str]) -> tuple[str, ...]:
+    def key(agent_id: str) -> tuple:
+        values = []
+        for reward in summary.reward_order:
+            if reward == "live":
+                values.extend((-summary.survival_ms[agent_id], agent_id not in alive_ids))
+            elif reward == "kill":
+                values.append(-summary.kills.get(agent_id, 0))
+        return (*values, -summary.damage_dealt.get(agent_id, 0), agent_id)
+
     return tuple(sorted(
         summary.survival_ms,
-        key=lambda agent_id: (
-            -summary.survival_ms[agent_id],
-            agent_id not in alive_ids,
-            -summary.damage_dealt.get(agent_id, 0),
-            agent_id,
-        ),
+        key=key,
     ))
 
 
@@ -157,6 +171,6 @@ def replay_match(config: GameConfig, map_def: MapDefinition, spawns: dict[str, V
         if event.get("kind") == "tick":
             simulation.step(float(event["dt_s"]))
         elif event.get("kind") == "action":
-            action = Action(Vec2(*event["move"]), Vec2(*event["aim"]), bool(event["fire"]))
+            action = Action(Vec2(*event["move"]), Vec2(*event["aim"]), bool(event["fire"]), int(event.get("shots", 0)))
             simulation.apply_action(event["agent_id"], action, int(event["t_ms"]))
     return simulation

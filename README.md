@@ -58,13 +58,15 @@ Có thể dùng biến môi trường `OPENROUTER_API_KEY` trực tiếp; biến
 
 Các luật tĩnh từ `config.yaml` và bản đồ (kích thước, hàng rào, tốc độ, cooldown) được gửi vào system prompt. Mỗi lần quyết định, agent nhận một observation JSON gồm `observed_at_ms`, trạng thái xe mình, 4 xe đối thủ, các viên đạn với vị trí và vector vận tốc, cộng 4 mốc vị trí trước đó cách nhau khoảng 200 ms. Như vậy input tương đương **5 trạng thái gần nhất** mà không mang toàn bộ lịch sử trận đấu.
 
-Agent trả đúng một JSON object:
+Agent trả một JSON array gồm đúng `plan_steps` action. Ví dụ khi `plan_steps: 2`:
 
 ```json
-{"move":[1,0],"aim":[0.8,-0.6],"fire":true}
+[{"move":[1,0],"aim":[0.8,-0.6],"fire":true,"shots":3},{"move":[0,1],"aim":[1,0],"fire":false,"shots":0}]
 ```
 
-`move` và `aim` là vector liên tục, không phải số ô hay lệnh đi một đơn vị. Agent có thể trả về bất kỳ cặp số thực hữu hạn nào như `aim:[3,1]`, tương ứng góc bắn khoảng 18,4° xuống dưới so với trục +X. Khi áp dụng action, game chuẩn hóa `aim` thành vector đơn vị rồi nhân với `bullet_speed`; mỗi tick dùng vận tốc này để cập nhật vị trí đạn và xử lý va chạm. `move` cũng được chuẩn hóa rồi nhân với `tank_speed`. `fire` yêu cầu bắn một viên nếu hết cooldown. Bản đầu dùng JSON response qua OpenRouter Chat Completions; không cần MCP server để gọi `move`/`fire`.
+Mỗi action kéo dài `step_duration_s` giây (một số nguyên tick vật lý). Kế hoạch bắt đầu khi phản hồi đến; phản hồi kế tiếp được giữ chờ cho đến khi toàn bộ `plan_steps` của kế hoạch hiện tại đã chạy xong. Khi kế hoạch hết trước phản hồi kế tiếp, xe giữ lệnh di chuyển và hướng ngắm cuối cùng. `shots` là số viên trong một loạt, từ 1 đến `max_shots_per_step` khi `fire: true`, hoặc 0 khi `fire: false`. Các viên trong loạt được bắn rải đều trong một step; `fire_cooldown_s` áp dụng giữa hai loạt, không chặn từng viên cùng loạt. `move` và `aim` là vector liên tục, không phải số ô hay lệnh đi một đơn vị. Agent có thể trả về bất kỳ cặp số thực hữu hạn nào như `aim:[3,1]`, tương ứng góc bắn khoảng 18,4° xuống dưới so với trục +X. Game chuẩn hóa `aim` rồi nhân với `bullet_speed`; mỗi tick dùng vận tốc đó để cập nhật vị trí đạn. `move` được chuẩn hóa rồi nhân với `tank_speed`.
+
+`rewards` và `requirements` trong `config.yaml` là các feature flag có `name`, `enabled`, `prompt_enabled`, `prompt_disabled`. Prompt gửi agent chứa đúng đoạn tương ứng với trạng thái từng flag. Reward `live` mặc định bật và được xét trước `kill`; khi cùng thời gian sống, agent nhiều kill hơn xếp trên. Có thể tắt từng reward để thử tiêu chí khác. `requirements` hiện điều khiển nội dung prompt, chưa có bộ kiểm tra thực thi riêng.
 
 Xe tăng không thể đi xuyên tường hoặc rìa bản đồ. Đạn giữ nguyên hướng từ lúc bắn, bay thẳng và biến mất khi chạm xe khác, tường hoặc ra khỏi bản đồ. Mesh bản đồ được đặt cùng tọa độ với tường vật lý trong JSON.
 

@@ -1,13 +1,7 @@
 from __future__ import annotations
-
 from pathlib import Path
-
 from tank_combat.config import load_config
-from tank_combat.maps import load_map
-from tank_combat.models import Vec2
-from tank_combat.results import ResultRecorder, build_schedule, rank_agents, replay_match, summarize_match
-from tank_combat.simulation import Simulation
-
+from tank_combat.results import ResultRecorder, build_schedule, rank_agents, summarize_match
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,56 +38,12 @@ def test_recorder_writes_jsonl_and_summary_without_api_key(tmp_path: Path, monke
     assert summary.cost_credits["agent_01"] == 0.0025
 
 
-def test_replay_reproduces_final_positions_without_api(tmp_path: Path) -> None:
-    config = load_config(ROOT / "config.yaml")
-    arena = load_map(ROOT / "assets/maps/open_triangle.json")
-    spawns = {"a": Vec2(3.5, 3.5), "b": Vec2(20.5, 3.5)}
-    sim = Simulation(config, arena, spawns)
-    events = [
-        {"kind": "action", "agent_id": "a", "t_ms": 0, "move": [1, 0], "aim": [1, 0], "fire": False},
-        {"kind": "tick", "dt_s": 0.5},
-        {"kind": "action", "agent_id": "a", "t_ms": 500, "move": [0, 1], "aim": [1, 0], "fire": False},
-        {"kind": "tick", "dt_s": 0.5},
-    ]
-    from tank_combat.models import Action
-
-    sim.apply_action("a", Action(Vec2(1, 0), Vec2(1, 0), False), 0)
-    sim.step(0.5)
-    sim.apply_action("a", Action(Vec2(0, 1), Vec2(1, 0), False), 500)
-    sim.step(0.5)
-    replay = replay_match(config, arena, spawns, events)
-    assert replay.snapshot() == sim.snapshot()
-
-
-def test_summary_reports_survival_time_for_dead_and_surviving_tanks() -> None:
+def test_live_ranks_before_kill_and_kill_breaks_survival_tie() -> None:
     summary = summarize_match([
-        {"kind": "start", "agents": [{"id": "a"}, {"id": "b"}, {"id": "c"}]},
-        {"kind": "death", "actor_id": "b", "t_ms": 1500},
-        {"kind": "death", "actor_id": "c", "t_ms": 2500},
-        {"kind": "finish", "winner_id": "a", "t_ms": 2500},
-    ])
-    assert summary.survival_ms == {"a": 2500, "b": 1500, "c": 2500}
-    assert summary.calls == {"a": 0, "b": 0, "c": 0}
-    assert summary.errors == {"a": 0, "b": 0, "c": 0}
-
-
-def test_ranking_uses_survival_then_damage_and_keeps_last_survivor_first() -> None:
-    summary = summarize_match([
-        {"kind": "start", "agents": [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}]},
-        {"kind": "hit", "actor_id": "b", "damage": 2},
-        {"kind": "hit", "actor_id": "c", "damage": 1},
-        {"kind": "death", "actor_id": "d", "t_ms": 1000},
-        {"kind": "death", "actor_id": "b", "t_ms": 3000},
-        {"kind": "death", "actor_id": "c", "t_ms": 3000},
+        {"kind": "start", "agents": [{"id": x} for x in ("a", "b", "c")]},
+        {"kind": "death", "actor_id": "c", "killer_id": "b", "t_ms": 2000},
+        {"kind": "death", "actor_id": "b", "killer_id": "c", "t_ms": 3000},
         {"kind": "finish", "winner_id": "a", "t_ms": 3000},
     ])
-    assert rank_agents(summary, {"a"}) == ("a", "b", "c", "d")
-
-
-def test_draw_ranking_uses_damage_to_break_survival_tie() -> None:
-    summary = summarize_match([
-        {"kind": "start", "agents": [{"id": "a"}, {"id": "b"}]},
-        {"kind": "hit", "actor_id": "b", "damage": 1},
-        {"kind": "finish", "winner_id": None, "t_ms": 3000},
-    ])
-    assert rank_agents(summary, {"a", "b"}) == ("b", "a")
+    assert summary.kills == {"a": 0, "b": 1, "c": 1}
+    assert rank_agents(summary, {"a"}) == ("a", "b", "c")

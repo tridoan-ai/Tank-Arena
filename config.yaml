@@ -5,8 +5,21 @@ tank_radius: 0.38
 bullet_radius: 0.12
 tank_hp: 3
 fire_cooldown_s: 1.0
+max_shots_per_step: 3
 match_duration_s: 120
 request_timeout_s: 60
+plan_steps: 15
+step_duration_s: 0.1
+rewards:
+  - name: live
+    enabled: true
+    prompt_enabled: "Survival is the highest ranking priority. Avoid damage and stay alive."
+    prompt_disabled: "Survival time does not affect ranking."
+  - name: kill
+    enabled: true
+    prompt_enabled: "After survival, more kills rank higher. Seek safe opportunities to eliminate opponents."
+    prompt_disabled: "Kills do not affect ranking."
+requirements: []
 agents:
   - {id: agent_01, visual_id: agent_01, model: anthropic/claude-haiku-4.5}
   - {id: agent_02, visual_id: agent_02, model: deepseek/deepseek-chat-v3.1}

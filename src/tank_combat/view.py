@@ -30,7 +30,7 @@ def final_result_lines(summary: MatchSummary, alive_ids: Collection[str], model_
     title = f"VICTORY: {summary.winner_id}" if summary.winner_id else "DRAW"
     rows = tuple(
         f"{place}. {agent_id}  {model_names.get(agent_id, 'FAKE').rsplit('/', 1)[-1][:19]}  "
-        f"{summary.survival_ms[agent_id] / 1000:.1f}s  {summary.damage_dealt.get(agent_id, 0)} dmg"
+        f"{summary.survival_ms[agent_id] / 1000:.1f}s  {summary.kills.get(agent_id, 0)} kills  {summary.damage_dealt.get(agent_id, 0)} dmg"
         for place, agent_id in enumerate(rank_agents(summary, alive_ids), 1)
     )
     return title, rows
